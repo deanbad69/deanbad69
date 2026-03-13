@@ -1,0 +1,49 @@
+<header class="header">
+  <div class="header-inner">
+
+    <a href="/" class="header-logo">
+      Clear<span>Mind</span> Co.
+    </a>
+
+    <nav>
+      <ul class="header-nav">
+        <li><a href="/">Home</a></li>
+        <li><a href="/collections/all">Shop</a></li>
+        <li><a href="/collections/bundles">Bundles</a></li>
+        <li><a href="/pages/about">About</a></li>
+        <li><a href="/pages/contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <button class="cart-btn" aria-label="Cart">
+        🛒
+        <span class="cart-count" style="display:none;">0</span>
+      </button>
+      <button class="mobile-menu-btn" aria-label="Menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+  </div>
+
+  <nav class="mobile-nav">
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/collections/all">Shop</a></li>
+      <li><a href="/collections/bundles">Bundles</a></li>
+      <li><a href="/pages/about">About</a></li>
+      <li><a href="/pages/contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [],
+  "presets": [{ "name": "Header" }]
+}
+{% endschema %}

@@ -1,0 +1,141 @@
+<div class="breadcrumb container">
+  <a href="/">Home</a>
+  <span class="breadcrumb-sep">/</span>
+  <a href="/collections/all">Shop</a>
+  <span class="breadcrumb-sep">/</span>
+  <span>{{ product.title }}</span>
+</div>
+
+<div class="product-page">
+  <div class="product-page-inner container">
+
+    <!-- Gallery -->
+    <div class="product-gallery">
+      <div class="product-main-img" id="main-product-img">
+        {%- if product.featured_image -%}
+          <img
+            src="{{ product.featured_image | img_url: '600x600', crop: 'center' }}"
+            alt="{{ product.featured_image.alt | default: product.title | escape }}"
+            id="main-img"
+          >
+        {%- else -%}
+          📄
+        {%- endif -%}
+      </div>
+      {%- if product.images.size > 1 -%}
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          {%- for image in product.images -%}
+            <img
+              src="{{ image | img_url: '100x100', crop: 'center' }}"
+              alt="{{ image.alt | escape }}"
+              style="width:80px; height:80px; object-fit:cover; border-radius:8px; border:2px solid transparent; cursor:pointer; transition:border-color 0.2s;"
+              onclick="document.getElementById('main-img').src='{{ image | img_url: '600x600', crop: 'center' }}'; this.style.borderColor='var(--color-primary)';"
+              loading="lazy"
+            >
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <!-- Details -->
+    <div class="product-details">
+      <h1 class="product-title">{{ product.title }}</h1>
+
+      <div class="product-rating">
+        <span class="stars" style="font-size:18px;">★★★★★</span>
+        <span class="review-count" style="font-size:14px;">
+          ({%- if product.metafields.reviews.rating_count -%}{{ product.metafields.reviews.rating_count }}{%- else -%}100+{%- endif -%} reviews)
+        </span>
+      </div>
+
+      <div class="product-price-wrap">
+        <span class="product-price">{{ product.price | money }}</span>
+        {%- if product.compare_at_price > product.price -%}
+          <span class="product-compare-price">{{ product.compare_at_price | money }}</span>
+          {%- assign discount = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price -%}
+          <span class="product-badge-tag">{{ discount }}% OFF</span>
+        {%- endif -%}
+      </div>
+
+      <div class="product-description">
+        {{ product.description }}
+      </div>
+
+      {%- form 'product', product, id: 'product-form' -%}
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}" id="variant-id">
+
+        {%- if product.variants.size > 1 -%}
+          <div style="margin-bottom:20px;">
+            <label style="font-weight:600; font-size:14px; margin-bottom:8px; display:block;">
+              {{ product.options.first }}:
+            </label>
+            <select name="id" id="variant-select"
+              style="padding:12px 16px; border:1px solid var(--color-border); border-radius:8px; font-size:14px; width:100%; font-family:var(--font-body);">
+              {%- for variant in product.variants -%}
+                <option value="{{ variant.id }}" {%- unless variant.available -%}disabled{%- endunless -%}>
+                  {{ variant.title }}
+                  {%- unless variant.available -%} — Sold out{%- endunless -%}
+                </option>
+              {%- endfor -%}
+            </select>
+          </div>
+        {%- endif -%}
+
+        <button
+          type="submit"
+          class="product-add-btn"
+          data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+          {%- unless product.available -%}disabled{%- endunless -%}
+        >
+          {%- if product.available -%}
+            🛒 Add to Cart
+          {%- else -%}
+            Sold Out
+          {%- endif -%}
+        </button>
+      {%- endform -%}
+
+      <div class="product-perks">
+        <div class="product-perk">
+          <span class="product-perk-icon">⚡</span>
+          <span>Instant digital download — access immediately after payment</span>
+        </div>
+        <div class="product-perk">
+          <span class="product-perk-icon">🖨️</span>
+          <span>High-resolution PDF — print at home or any print shop</span>
+        </div>
+        <div class="product-perk">
+          <span class="product-perk-icon">♾️</span>
+          <span>Unlimited personal & professional printing allowed</span>
+        </div>
+        <div class="product-perk">
+          <span class="product-perk-icon">💳</span>
+          <span>Secure checkout — SSL encrypted payment</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  (function() {
+    var select = document.getElementById('variant-select');
+    var hiddenInput = document.getElementById('variant-id');
+    if (select) {
+      select.addEventListener('change', function() {
+        if (hiddenInput) hiddenInput.value = this.value;
+        var addBtn = document.querySelector('.product-add-btn');
+        if (addBtn) addBtn.dataset.variantId = this.value;
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Product Page",
+  "settings": [],
+  "presets": [{ "name": "Product Page" }]
+}
+{% endschema %}

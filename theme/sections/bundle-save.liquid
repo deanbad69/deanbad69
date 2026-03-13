@@ -1,0 +1,63 @@
+{%- assign featured_collection = collections[section.settings.collection] -%}
+{%- assign products = featured_collection.products -%}
+
+<section class="section bundle-section" id="bundle-save">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label">🔥 Best Value</span>
+      <h2 class="section-title">{{ section.settings.title }}</h2>
+      <p class="section-subtitle">{{ section.settings.subtitle }}</p>
+    </div>
+
+    <div class="products-grid">
+      {%- if products.size > 0 -%}
+        {%- for product in products limit: 8 -%}
+          {%- render 'product-card', product: product -%}
+        {%- endfor -%}
+      {%- else -%}
+        {%- assign placeholders = "📋,🎨,📚,🧠,💡,🌿,📝,🧩" | split: "," -%}
+        {%- assign placeholder_titles = "Impulse Control Worksheets (16 Pages),DBT Skills Coloring Book,DBT Mega Bundle (650+ Items),ADHD Executive Functioning Bundle" | split: "," -%}
+        {%- assign placeholder_reviews = "119,117,115,107" | split: "," -%}
+        {%- assign placeholder_prices = "$9.99,$9.99,$9.99,$12.99" | split: "," -%}
+        {%- assign placeholder_compare = "$100.00,$100.00,$100.00,$130.00" | split: "," -%}
+        {%- for i in (0..3) -%}
+          <div class="product-card">
+            <div class="product-card-image">
+              <div class="product-placeholder">{{ placeholders[i] }}</div>
+              <span class="product-badge">90% OFF</span>
+              <span class="product-badge-instant">⚡ Instant</span>
+            </div>
+            <button class="product-card-add">Add to Cart</button>
+            <div class="product-card-body">
+              <h3 class="product-card-title">{{ placeholder_titles[i] }}</h3>
+              <div class="product-card-stars">
+                <span class="stars">★★★★★</span>
+                <span class="review-count">({{ placeholder_reviews[i] }} reviews)</span>
+              </div>
+              <div class="product-card-price">
+                <span class="price-sale">{{ placeholder_prices[i] }}</span>
+                <span class="price-original">{{ placeholder_compare[i] }}</span>
+              </div>
+            </div>
+          </div>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+
+    <div style="text-align:center; margin-top: 40px;">
+      <a href="/collections/all" class="btn btn-blue">View All Resources →</a>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Bundle & Save",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Collection to display" },
+    { "type": "text", "id": "title", "label": "Section Title", "default": "Bundle & Save" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Get more for less with our curated mental health resource bundles — trusted by thousands of therapists and educators." }
+  ],
+  "presets": [{ "name": "Bundle & Save" }]
+}
+{% endschema %}

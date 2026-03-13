@@ -1,0 +1,51 @@
+<section class="hero">
+  <div class="hero-inner">
+    <span class="hero-badge">{{ section.settings.badge }}</span>
+    <h1>{{ section.settings.heading | newline_to_br }}</h1>
+    <p>{{ section.settings.subheading }}</p>
+    <div class="hero-buttons">
+      <a href="{{ section.settings.primary_btn_url }}" class="btn btn-primary">
+        {{ section.settings.primary_btn_text }}
+      </a>
+      <a href="{{ section.settings.secondary_btn_url }}" class="btn btn-outline">
+        {{ section.settings.secondary_btn_text }}
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-stat-number">{{ section.settings.stat_1_number }}</span>
+        <span class="hero-stat-label">{{ section.settings.stat_1_label }}</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-number">{{ section.settings.stat_2_number }}</span>
+        <span class="hero-stat-label">{{ section.settings.stat_2_label }}</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-number">{{ section.settings.stat_3_number }}</span>
+        <span class="hero-stat-label">{{ section.settings.stat_3_label }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Hero",
+  "settings": [
+    { "type": "text", "id": "badge", "label": "Badge Text", "default": "✨ Trusted by 50,000+ Therapists & Educators" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Premium Mental Health\nResources & Worksheets" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Printable DBT, ADHD, CBT, and mindfulness resources designed by professionals. Instant download — ready to use in minutes." },
+    { "type": "text", "id": "primary_btn_text", "label": "Primary Button Text", "default": "🛍️ Shop All Resources" },
+    { "type": "url", "id": "primary_btn_url", "label": "Primary Button URL" },
+    { "type": "text", "id": "secondary_btn_text", "label": "Secondary Button Text", "default": "View Bundles →" },
+    { "type": "url", "id": "secondary_btn_url", "label": "Secondary Button URL" },
+    { "type": "text", "id": "stat_1_number", "label": "Stat 1 Number", "default": "50K+" },
+    { "type": "text", "id": "stat_1_label", "label": "Stat 1 Label", "default": "Happy Customers" },
+    { "type": "text", "id": "stat_2_number", "label": "Stat 2 Number", "default": "500+" },
+    { "type": "text", "id": "stat_2_label", "label": "Stat 2 Label", "default": "Resources Available" },
+    { "type": "text", "id": "stat_3_number", "label": "Stat 3 Number", "default": "4.9★" },
+    { "type": "text", "id": "stat_3_label", "label": "Stat 3 Label", "default": "Average Rating" }
+  ],
+  "presets": [{ "name": "Hero" }]
+}
+{% endschema %}

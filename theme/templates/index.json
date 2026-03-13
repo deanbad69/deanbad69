@@ -1,0 +1,53 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {}
+    },
+    "trust-badges": {
+      "type": "trust-badges",
+      "settings": {}
+    },
+    "bundle-save": {
+      "type": "bundle-save",
+      "settings": {
+        "title": "Bundle & Save",
+        "subtitle": "Get more for less with our curated mental health resource bundles — trusted by thousands of therapists and educators."
+      }
+    },
+    "features": {
+      "type": "features",
+      "settings": {
+        "title": "Why Thousands Choose ClearMind Co.",
+        "subtitle": "Professional-quality resources designed to make a real difference."
+      },
+      "blocks": {
+        "block-1": { "type": "feature", "settings": { "icon": "⚡", "title": "Instant Download", "description": "Get immediate access after purchase. Download your resources instantly — no waiting, no shipping required." } },
+        "block-2": { "type": "feature", "settings": { "icon": "🖨️", "title": "Print-Ready Quality", "description": "All resources are professionally designed, high-resolution PDFs ready to print at home or at a copy shop." } },
+        "block-3": { "type": "feature", "settings": { "icon": "👩‍⚕️", "title": "Expert-Designed", "description": "Created by licensed therapists and mental health professionals with real clinical experience." } },
+        "block-4": { "type": "feature", "settings": { "icon": "♾️", "title": "Unlimited Personal Use", "description": "Print as many copies as you need for personal or professional use with your clients." } },
+        "block-5": { "type": "feature", "settings": { "icon": "💰", "title": "Incredible Value", "description": "Get hundreds of resources for a fraction of what you'd pay elsewhere. Bundles save you up to 90%." } },
+        "block-6": { "type": "feature", "settings": { "icon": "🌟", "title": "5-Star Rated", "description": "Loved by over 50,000 customers including therapists, counselors, teachers, and parents worldwide." } }
+      },
+      "blocks_order": ["block-1", "block-2", "block-3", "block-4", "block-5", "block-6"]
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "settings": {
+        "title": "What Our Customers Say",
+        "subtitle": "Join thousands of happy therapists, educators, and parents who trust ClearMind Co."
+      },
+      "blocks": {
+        "t-1": { "type": "testimonial", "settings": { "text": "These worksheets have been absolutely transformative for my practice. My clients love them and I've seen real progress. The DBT bundle is worth every single penny!", "name": "Sarah M.", "location": "Licensed Therapist, New York" } },
+        "t-2": { "type": "testimonial", "settings": { "text": "I bought the ADHD bundle for my son and it's been a game changer. The activities are engaging, clear, and actually fun. We use them every week!", "name": "Jennifer K.", "location": "Parent, California" } },
+        "t-3": { "type": "testimonial", "settings": { "text": "As a school counselor I've purchased from many places. ClearMind Co. is by far the best quality for the price. The instant download makes my life so much easier.", "name": "Rachel T.", "location": "School Counselor, Texas" } }
+      },
+      "blocks_order": ["t-1", "t-2", "t-3"]
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {}
+    }
+  },
+  "order": ["hero", "trust-badges", "bundle-save", "features", "testimonials", "newsletter"]
+}

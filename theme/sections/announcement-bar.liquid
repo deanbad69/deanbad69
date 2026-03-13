@@ -1,0 +1,18 @@
+<div class="announcement-bar">
+  {{ section.settings.text }}
+</div>
+
+{% schema %}
+{
+  "name": "Announcement Bar",
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Announcement Text",
+      "default": "<p>🎉 <strong>LIMITED TIME:</strong> Get 90% OFF all bundles today! Use code <strong>MIND90</strong> at checkout — <a href=\"/collections/all\">Shop Now →</a></p>"
+    }
+  ],
+  "presets": [{ "name": "Announcement Bar" }]
+}
+{% endschema %}

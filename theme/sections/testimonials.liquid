@@ -1,0 +1,55 @@
+<section class="section testimonials-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label">Customer Reviews</span>
+      <h2 class="section-title">{{ section.settings.title }}</h2>
+      <p class="section-subtitle">{{ section.settings.subtitle }}</p>
+    </div>
+    <div class="testimonials-grid">
+      {%- for block in section.blocks -%}
+        <div class="testimonial-card" {{ block.shopify_attributes }}>
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"{{ block.settings.text }}"</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">{{ block.settings.name | slice: 0 }}</div>
+            <div>
+              <div class="testimonial-name">{{ block.settings.name }}</div>
+              <div class="testimonial-location">{{ block.settings.location }}</div>
+            </div>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Section Title", "default": "What Our Customers Say" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Join thousands of happy therapists, educators, and parents who trust ClearMind Co." }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        { "type": "textarea", "id": "text", "label": "Review Text" },
+        { "type": "text", "id": "name", "label": "Customer Name" },
+        { "type": "text", "id": "location", "label": "Location" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials",
+      "blocks": [
+        { "type": "testimonial", "settings": { "text": "These worksheets have been absolutely transformative for my practice. My clients love them and I've seen real progress. The DBT bundle is worth every single penny!", "name": "Sarah M.", "location": "Licensed Therapist, New York" } },
+        { "type": "testimonial", "settings": { "text": "I bought the ADHD bundle for my son and it's been a game changer. The activities are engaging, clear, and actually fun. We use them every week!", "name": "Jennifer K.", "location": "Parent, California" } },
+        { "type": "testimonial", "settings": { "text": "As a school counselor I've purchased from many places. ClearMind Co. is by far the best quality for the price. The instant download makes my life so much easier.", "name": "Rachel T.", "location": "School Counselor, Texas" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

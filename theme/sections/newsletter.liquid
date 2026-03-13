@@ -1,0 +1,38 @@
+<section class="newsletter-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">{{ section.settings.title }}</h2>
+      <p class="section-subtitle">{{ section.settings.subtitle }}</p>
+    </div>
+    <form class="newsletter-form" action="/contact#contact_form" method="post" accept-charset="UTF-8">
+      <input type="hidden" name="form_type" value="customer">
+      <input type="hidden" name="utf8" value="✓">
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      <input
+        type="email"
+        name="contact[email]"
+        placeholder="{{ section.settings.placeholder }}"
+        required
+        autocomplete="email"
+        aria-label="Email address"
+      >
+      <button type="submit">{{ section.settings.button_text }}</button>
+    </form>
+    <p style="font-size:12px; color:rgba(255,255,255,0.45); margin-top:14px;">
+      No spam ever. Unsubscribe anytime.
+    </p>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title", "default": "Get 20% Off Your First Order" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Subscribe to our newsletter and receive exclusive discounts, free resources, and mental health tips." },
+    { "type": "text", "id": "placeholder", "label": "Input Placeholder", "default": "Enter your email address..." },
+    { "type": "text", "id": "button_text", "label": "Button Text", "default": "Subscribe →" }
+  ],
+  "presets": [{ "name": "Newsletter" }]
+}
+{% endschema %}

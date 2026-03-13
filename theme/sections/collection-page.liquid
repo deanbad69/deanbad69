@@ -1,0 +1,48 @@
+<div class="collection-header">
+  <h1>{{ collection.title }}</h1>
+  {%- if collection.description != blank -%}
+    <p>{{ collection.description }}</p>
+  {%- else -%}
+    <p>Premium printable mental health resources — instant download, print-ready PDFs.</p>
+  {%- endif -%}
+</div>
+
+<div class="collection-grid-wrap">
+  <p class="collection-count">{{ collection.products_count }} products</p>
+
+  <div class="products-grid">
+    {%- for product in collection.products -%}
+      {%- render 'product-card', product: product -%}
+    {%- else -%}
+      <p style="grid-column:1/-1; text-align:center; color:var(--color-text-light); padding:60px 0;">
+        No products found in this collection yet.
+      </p>
+    {%- endfor -%}
+  </div>
+
+  {%- if paginate.pages > 1 -%}
+    <div class="pagination">
+      {%- if paginate.previous -%}
+        <a href="{{ paginate.previous.url }}">&laquo;</a>
+      {%- endif -%}
+      {%- for part in paginate.parts -%}
+        {%- if part.is_link -%}
+          <a href="{{ part.url }}">{{ part.title }}</a>
+        {%- else -%}
+          <span class="current">{{ part.title }}</span>
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if paginate.next -%}
+        <a href="{{ paginate.next.url }}">&raquo;</a>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Collection Page",
+  "settings": [],
+  "presets": [{ "name": "Collection Page" }]
+}
+{% endschema %}
