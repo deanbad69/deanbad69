@@ -23,29 +23,95 @@ const MOCK_PRICES: Record<string, { price: number; change: number; changePct: nu
   SPX500:  { price: 5180.24, change: 27.83,   changePct: 0.54,  bid: 5180.00, ask: 5180.50, volume: 1234000 },
 };
 
+// AlphaVantage symbol mapping (their format differs slightly)
+const AV_SYMBOL_MAP: Record<string, string> = {
+  XAUUSD: 'XAU',
+  BTCUSD: 'BTC',
+  GBPUSD: 'GBP',
+  EURUSD: 'EUR',
+  USDJPY: 'JPY',
+  AUDUSD: 'AUD',
+  US30: 'DJI',
+  US100: 'NDX',
+  SPX500: 'SPX',
+};
+
+async function fetchAlphaVantage(symbol: string): Promise<{ price: number; change: number; changePct: number } | null> {
+  const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
+  if (!apiKey) return null;
+
+  try {
+    // Forex pair
+    if (symbol.length === 6 && !symbol.includes('BTC')) {
+      const from = symbol.slice(0, 3);
+      const to = symbol.slice(3, 6);
+      const url = `https://www.alphavantage.co/query?function=CURRENCY_EXCHANGE_RATE&from_currency=${from}&to_currency=${to}&apikey=${apiKey}`;
+      const res = await fetch(url, { next: { revalidate: 60 } });
+      const json = await res.json();
+      const rate = json['Realtime Currency Exchange Rate'];
+      if (!rate) return null;
+      const price = parseFloat(rate['5. Exchange Rate']);
+      const prev = parseFloat(rate['8. Bid Price']) || price * 0.999;
+      const change = price - prev;
+      return { price, change, changePct: (change / prev) * 100 };
+    }
+
+    // Crypto
+    if (symbol.includes('BTC') || symbol.includes('ETH')) {
+      const crypto = symbol.replace('USD', '');
+      const url = `https://www.alphavantage.co/query?function=CURRENCY_EXCHANGE_RATE&from_currency=${crypto}&to_currency=USD&apikey=${apiKey}`;
+      const res = await fetch(url, { next: { revalidate: 60 } });
+      const json = await res.json();
+      const rate = json['Realtime Currency Exchange Rate'];
+      if (!rate) return null;
+      const price = parseFloat(rate['5. Exchange Rate']);
+      return { price, change: 0, changePct: 0 };
+    }
+
+    // Stock indices / commodities — use GLOBAL_QUOTE
+    const avSymbol = AV_SYMBOL_MAP[symbol] ?? symbol;
+    const url = `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${avSymbol}&apikey=${apiKey}`;
+    const res = await fetch(url, { next: { revalidate: 60 } });
+    const json = await res.json();
+    const quote = json['Global Quote'];
+    if (!quote || !quote['05. price']) return null;
+    return {
+      price: parseFloat(quote['05. price']),
+      change: parseFloat(quote['09. change']),
+      changePct: parseFloat(quote['10. change percent']),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const symbols = searchParams.get('symbols')?.split(',') ?? Object.keys(MOCK_PRICES);
 
-  // Add small random noise to simulate live prices
-  const data = symbols.reduce((acc, symbol) => {
-    const base = MOCK_PRICES[symbol.toUpperCase()];
-    if (!base) return acc;
-    const noise = (Math.random() - 0.5) * 0.001 * base.price;
-    return {
-      ...acc,
-      [symbol]: {
+  const data: Record<string, unknown> = {};
+  let source = 'mock';
+
+  for (const symbol of symbols) {
+    const upper = symbol.toUpperCase();
+    const base = MOCK_PRICES[upper];
+    if (!base) continue;
+
+    // Try live data first
+    const live = await fetchAlphaVantage(upper);
+    if (live) {
+      source = 'alphavantage';
+      data[upper] = { ...base, ...live, timestamp: new Date().toISOString() };
+    } else {
+      // Fallback: mock with tiny noise
+      const noise = (Math.random() - 0.5) * 0.001 * base.price;
+      data[upper] = {
         ...base,
         price: parseFloat((base.price + noise).toFixed(base.price > 100 ? 2 : 4)),
         timestamp: new Date().toISOString(),
-      },
-    };
-  }, {});
+      };
+    }
+  }
 
-  return NextResponse.json({
-    success: true,
-    data,
-    source: 'mock', // change to 'alphavantage' | 'tradingview' in production
-    timestamp: new Date().toISOString(),
-  });
+  return NextResponse.json({ success: true, data, source, timestamp: new Date().toISOString() });
 }

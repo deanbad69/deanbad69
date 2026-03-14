@@ -86,9 +86,32 @@ export async function GET(request: Request) {
     news = news.filter(n => n.symbols.includes(symbol.toUpperCase()));
   }
 
-  // In production, call NewsAPI:
-  // const apiKey = process.env.NEWS_API_KEY;
-  // const res = await fetch(`https://newsapi.org/v2/everything?q=forex+gold+markets&apiKey=${apiKey}`);
+  const apiKey = process.env.NEWS_API_KEY;
+  if (apiKey) {
+    try {
+      const query = symbol ? symbol : category === 'crypto' ? 'bitcoin crypto' : 'forex gold markets fed economy';
+      const url = `https://newsapi.org/v2/everything?q=${encodeURIComponent(query)}&language=en&sortBy=publishedAt&pageSize=${limit}&apiKey=${apiKey}`;
+      const res = await fetch(url, { next: { revalidate: 300 } }); // cache 5 min
+      const json = await res.json();
+
+      if (json.status === 'ok' && json.articles?.length) {
+        const articles = json.articles.map((a: { title: string; description: string; source: { name: string }; publishedAt: string; url: string }, i: number) => ({
+          id: String(i + 1),
+          headline: a.title,
+          summary: a.description ?? '',
+          source: a.source?.name ?? 'Unknown',
+          category: category ?? 'macro',
+          sentiment: 'neutral',
+          impact: 'medium',
+          symbols: symbol ? [symbol] : [],
+          publishedAt: a.publishedAt,
+          url: a.url,
+        }));
+
+        return NextResponse.json({ success: true, count: articles.length, articles, source: 'newsapi', timestamp: new Date().toISOString() });
+      }
+    } catch { /* fall through to mock */ }
+  }
 
   return NextResponse.json({
     success: true,
