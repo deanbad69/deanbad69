@@ -2,10 +2,8 @@ import { NextResponse } from 'next/server';
 
 /**
  * GET /api/market-data
- * Returns real-time market prices.
- *
- * Production: connect to AlphaVantage or TradingView API
- * Development: returns enriched mock data
+ * Returns real-time market prices via Yahoo Finance (free, no API key required).
+ * Falls back to mock data with noise if Yahoo Finance is unavailable.
  */
 
 const MOCK_PRICES: Record<string, { price: number; change: number; changePct: number; bid: number; ask: number; volume: number }> = {
@@ -23,89 +21,94 @@ const MOCK_PRICES: Record<string, { price: number; change: number; changePct: nu
   SPX500:  { price: 5180.24, change: 27.83,   changePct: 0.54,  bid: 5180.00, ask: 5180.50, volume: 1234000 },
 };
 
-// AlphaVantage symbol mapping (their format differs slightly)
-const AV_SYMBOL_MAP: Record<string, string> = {
-  XAUUSD: 'XAU',
-  BTCUSD: 'BTC',
-  GBPUSD: 'GBP',
-  EURUSD: 'EUR',
-  USDJPY: 'JPY',
-  AUDUSD: 'AUD',
-  US30: 'DJI',
-  US100: 'NDX',
-  SPX500: 'SPX',
+// Yahoo Finance symbol mapping
+const YAHOO_SYMBOL_MAP: Record<string, string> = {
+  XAUUSD: 'GC=F',
+  WTIUSD: 'CL=F',
+  US30:   '^DJI',
+  US100:  '^NDX',
+  SPX500: '^GSPC',
+  GBPUSD: 'GBPUSD=X',
+  EURUSD: 'EURUSD=X',
+  USDJPY: 'USDJPY=X',
+  USDCHF: 'USDCHF=X',
+  AUDUSD: 'AUDUSD=X',
+  DXY:    'DX-Y.NYB',
+  BTCUSD: 'BTC-USD',
 };
 
-async function fetchAlphaVantage(symbol: string): Promise<{ price: number; change: number; changePct: number } | null> {
-  const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
-  if (!apiKey) return null;
+async function fetchYahooFinanceBatch(
+  symbols: string[]
+): Promise<Record<string, { price: number; change: number; changePct: number }>> {
+  const yahooSymbols = symbols.map(s => YAHOO_SYMBOL_MAP[s]).filter(Boolean);
+  if (yahooSymbols.length === 0) return {};
+
+  const url = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(yahooSymbols.join(','))}`;
 
   try {
-    // Forex pair
-    if (symbol.length === 6 && !symbol.includes('BTC')) {
-      const from = symbol.slice(0, 3);
-      const to = symbol.slice(3, 6);
-      const url = `https://www.alphavantage.co/query?function=CURRENCY_EXCHANGE_RATE&from_currency=${from}&to_currency=${to}&apikey=${apiKey}`;
-      const res = await fetch(url, { next: { revalidate: 60 } });
-      const json = await res.json();
-      const rate = json['Realtime Currency Exchange Rate'];
-      if (!rate) return null;
-      const price = parseFloat(rate['5. Exchange Rate']);
-      const prev = parseFloat(rate['8. Bid Price']) || price * 0.999;
-      const change = price - prev;
-      return { price, change, changePct: (change / prev) * 100 };
-    }
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'application/json',
+      },
+      next: { revalidate: 30 },
+      signal: AbortSignal.timeout(6000),
+    });
 
-    // Crypto
-    if (symbol.includes('BTC') || symbol.includes('ETH')) {
-      const crypto = symbol.replace('USD', '');
-      const url = `https://www.alphavantage.co/query?function=CURRENCY_EXCHANGE_RATE&from_currency=${crypto}&to_currency=USD&apikey=${apiKey}`;
-      const res = await fetch(url, { next: { revalidate: 60 } });
-      const json = await res.json();
-      const rate = json['Realtime Currency Exchange Rate'];
-      if (!rate) return null;
-      const price = parseFloat(rate['5. Exchange Rate']);
-      return { price, change: 0, changePct: 0 };
-    }
+    if (!res.ok) return {};
 
-    // Stock indices / commodities — use GLOBAL_QUOTE
-    const avSymbol = AV_SYMBOL_MAP[symbol] ?? symbol;
-    const url = `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${avSymbol}&apikey=${apiKey}`;
-    const res = await fetch(url, { next: { revalidate: 60 } });
     const json = await res.json();
-    const quote = json['Global Quote'];
-    if (!quote || !quote['05. price']) return null;
-    return {
-      price: parseFloat(quote['05. price']),
-      change: parseFloat(quote['09. change']),
-      changePct: parseFloat(quote['10. change percent']),
-    };
+    const results: Array<{
+      symbol: string;
+      regularMarketPrice: number;
+      regularMarketChange: number;
+      regularMarketChangePercent: number;
+    }> = json?.quoteResponse?.result ?? [];
+
+    // Build reverse lookup: yahoo symbol -> our symbol
+    const reverseMap: Record<string, string> = {};
+    for (const [ourSymbol, yahooSymbol] of Object.entries(YAHOO_SYMBOL_MAP)) {
+      reverseMap[yahooSymbol] = ourSymbol;
+    }
+
+    const data: Record<string, { price: number; change: number; changePct: number }> = {};
+    for (const quote of results) {
+      const ourSymbol = reverseMap[quote.symbol];
+      if (ourSymbol && quote.regularMarketPrice) {
+        data[ourSymbol] = {
+          price: quote.regularMarketPrice,
+          change: quote.regularMarketChange ?? 0,
+          changePct: quote.regularMarketChangePercent ?? 0,
+        };
+      }
+    }
+    return data;
   } catch {
-    return null;
+    return {};
   }
 }
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const symbols = searchParams.get('symbols')?.split(',') ?? Object.keys(MOCK_PRICES);
+  const upperSymbols = symbols.map(s => s.toUpperCase());
+
+  // Fetch all symbols in one Yahoo Finance batch request
+  const liveData = await fetchYahooFinanceBatch(upperSymbols);
+  const source = Object.keys(liveData).length > 0 ? 'yahoo_finance' : 'mock';
 
   const data: Record<string, unknown> = {};
-  let source = 'mock';
-
-  for (const symbol of symbols) {
-    const upper = symbol.toUpperCase();
-    const base = MOCK_PRICES[upper];
+  for (const symbol of upperSymbols) {
+    const base = MOCK_PRICES[symbol];
     if (!base) continue;
 
-    // Try live data first
-    const live = await fetchAlphaVantage(upper);
+    const live = liveData[symbol];
     if (live) {
-      source = 'alphavantage';
-      data[upper] = { ...base, ...live, timestamp: new Date().toISOString() };
+      data[symbol] = { ...base, ...live, timestamp: new Date().toISOString() };
     } else {
-      // Fallback: mock with tiny noise
+      // Fallback: mock with tiny noise so it at least moves
       const noise = (Math.random() - 0.5) * 0.001 * base.price;
-      data[upper] = {
+      data[symbol] = {
         ...base,
         price: parseFloat((base.price + noise).toFixed(base.price > 100 ? 2 : 4)),
         timestamp: new Date().toISOString(),
