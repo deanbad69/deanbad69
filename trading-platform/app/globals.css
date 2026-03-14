@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+:root {
+  --background: #050a0f;
+  --foreground: #e2e8f0;
+  --neon-green: #00ff88;
+  --neon-green-dim: #00cc6a;
+  --neon-blue: #00d4ff;
+  --card-bg: rgba(10, 20, 35, 0.8);
+  --border-color: rgba(0, 255, 136, 0.15);
+  --sidebar-bg: rgba(5, 12, 22, 0.95);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-neon-green: var(--neon-green);
+  --color-neon-blue: var(--neon-blue);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: #0a0a1a;
+}
+::-webkit-scrollbar-thumb {
+  background: #00ff8840;
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #00ff88;
+}
+
+/* Glassmorphism utility */
+.glass {
+  background: rgba(10, 20, 35, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 255, 136, 0.1);
+}
+
+.glass-strong {
+  background: rgba(10, 20, 35, 0.85);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid rgba(0, 255, 136, 0.2);
+}
+
+/* Neon glow effects */
+.neon-text {
+  color: #00ff88;
+  text-shadow: 0 0 10px #00ff8880, 0 0 20px #00ff8840;
+}
+
+.neon-border {
+  border-color: #00ff88;
+  box-shadow: 0 0 10px #00ff8830, inset 0 0 10px #00ff8810;
+}
+
+.neon-glow {
+  box-shadow: 0 0 20px #00ff8830, 0 0 40px #00ff8815;
+}
+
+/* Gradient backgrounds */
+.bg-gradient-dark {
+  background: linear-gradient(135deg, #050a0f 0%, #0a1628 50%, #050a0f 100%);
+}
+
+.bg-card {
+  background: linear-gradient(135deg, rgba(10, 25, 47, 0.8) 0%, rgba(5, 15, 30, 0.9) 100%);
+}
+
+/* Bullish/Bearish colors */
+.bullish { color: #00ff88; }
+.bearish { color: #ff4444; }
+.neutral { color: #ffd700; }
+
+/* Animated gradient border */
+@keyframes gradientBorder {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animated-border {
+  position: relative;
+}
+.animated-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #00ff88, #00d4ff, #8b5cf6, #00ff88);
+  background-size: 300% 300%;
+  animation: gradientBorder 4s ease infinite;
+  z-index: -1;
+}
+
+/* Pulse animation for live indicators */
+@keyframes pulse-green {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 #00ff8866; }
+  50% { opacity: 0.8; box-shadow: 0 0 0 6px #00ff8800; }
+}
+.pulse-green {
+  animation: pulse-green 2s ease-in-out infinite;
+}
+
+/* Scan line effect */
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+/* Chart gradient */
+.chart-gradient-green {
+  fill: url(#greenGradient);
+}
+
+/* Number ticker */
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.count-up {
+  animation: countUp 0.5s ease forwards;
+}
+
+/* Session status */
+.session-active {
+  background: rgba(0, 255, 136, 0.1);
+  border: 1px solid rgba(0, 255, 136, 0.4);
+}
+.session-inactive {
+  background: rgba(255, 68, 68, 0.05);
+  border: 1px solid rgba(255, 68, 68, 0.2);
+}
+
+/* Capital flow bar */
+.flow-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #00ff88, #00d4ff);
+  transition: width 1s ease;
+}
+
+/* Ticker tape */
+@keyframes ticker {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+.ticker-tape {
+  animation: ticker 30s linear infinite;
+}
+
+/* Loading skeleton */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #0a1628 25%, #0d1f3c 50%, #0a1628 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
